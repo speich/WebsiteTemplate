@@ -171,29 +171,42 @@ class Controller
     }
 
     /**
-     * Sets HTTP header status code
+     * Returns the HTTP status.
+     * @return string
      */
-    public function printStatus(): void
+    public function getStatus(): string
     {
         $headers = $this->header->get();
         $headers = array_change_key_case($headers);
 
         // server error
         if (count($this->err->get()) > 0) {
-            header($this->getProtocol().' 500 Internal Server Error');
+            return '500 Internal Server Error';
         } // resource not found
         elseif ($this->notFound) {
-            header($this->getProtocol().' 404 Not Found');
+            return '404 Not Found';
         } // resource found and processed
         elseif (!array_key_exists('content-disposition', $headers) && $this->getMethod() === 'POST') {
             // IE/Edge fail to download with status 201
-            header($this->getProtocol().' 201 Created');
+            return '201 Created';
         } // range response
-        elseif (array_key_exists('content-range', $headers)) {
-            header($this->getProtocol().' 206 Partial Content');
+        elseif (array_key_exists('content-range', $headers) && isset($_SERVER['HTTP_RANGE'])) {
+            if (preg_match('/^\S+\s+\*\/(\d+)$/', $headers['content-range'], $matches) === 1) {
+                return (int)$matches[1] === 0 ? '200 OK' : '416 Range Not Satisfiable';
+            }
+
+            return '206 Partial Content';
         } else {
-            header($this->getProtocol().' 200 OK');
+            return '200 OK';
         }
+    }
+
+    /**
+     * Sets HTTP header status code.
+     */
+    public function printStatus(): void
+    {
+        header($this->getProtocol().' '.$this->getStatus());
     }
 
     /**
