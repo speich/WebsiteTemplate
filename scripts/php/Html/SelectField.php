@@ -12,22 +12,22 @@ class SelectField extends Form
 {
 
     /** use the option text to set the option title attribute */
-    public const OPTION_TITLE_FROM_TEXT = 1;
+    public const int OPTION_TITLE_FROM_TEXT = 1;
 
     /** use the option value to set the option title attribute */
-    public const OPTION_TITLE_FROM_VALUE = 2;
+    public const int OPTION_TITLE_FROM_VALUE = 2;
 
     /** Use the value attribute to set the HTMLOptionElement to selected. */
-    public const SELECTED_BY_VALUE = 1;
+    public const int SELECTED_BY_VALUE = 1;
 
     /** Use the child text to set HTMLOptionElement to selected. */
-    public const SELECTED_BY_TEXT = 2;
+    public const int SELECTED_BY_TEXT = 2;
 
     /** Render all elements */
-    public const RENDER_ALL = 1;
+    public const int RENDER_ALL = 1;
 
     /** Render only the option elements without the Select element. */
-    public const RENDER_OPTION_ONLY = 2;
+    public const int RENDER_OPTION_ONLY = 2;
 
     /** @var OptionElement[] array holding option elements */
     public array $arrOption = [];

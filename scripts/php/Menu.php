@@ -32,21 +32,21 @@ class Menu
      * Item url should match only the path of the page url when setting item to active automatically.
      * @var int
      */
-    public const MATCH_PATH = 1;
+    public const int MATCH_PATH = 1;
 
     /**
      * Item url should match both path and query string of page url when setting item to active automatically.
      * All query string variables and values of the item url have to occur also in the query string of the page url.
      * @var int
      */
-    public const MATCH_FULL = 2;
+    public const int MATCH_FULL = 2;
 
     /**
      * Item url should match path and partially the query string of page url when setting item to active automatically.
      * Only all query string variables but not the query values of the item url have to occur also in the query string of the page url.
      * @var int
      */
-    public const MATCH_QUERY_VARS = 3;
+    public const int MATCH_QUERY_VARS = 3;
 
     /**
      * Hold menu items.
