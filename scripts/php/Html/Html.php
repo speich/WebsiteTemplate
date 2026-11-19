@@ -64,7 +64,7 @@ abstract class Html
      */
     public function renderCssClass(): string
     {
-        return count($this->cssClass) === 0 ? '' : ' class="'.implode($this->cssClass).'"';
+        return count($this->cssClass) === 0 ? '' : ' class="'.implode(' ', $this->cssClass).'"';
     }
 
     /**
