@@ -53,7 +53,7 @@ class Controller
         $this->header = $header;
         $this->protocol = $_SERVER['SERVER_PROTOCOL'];
         $this->method = $_SERVER['REQUEST_METHOD'];
-        $this->resources = $_SERVER['PATH_INFO'] ?? null;
+        $this->resources = $_SERVER['PATH_INFO'] ?? '';
         $this->err = $error;
     }
 
@@ -140,21 +140,19 @@ class Controller
 
     /**
      * Returns the path split into segments.
-     * Contains any client-provided pathname information trailing the actual script filename but preceding the query string.
-     * Returns null, if no path information is available. If path is only a slash and $asString is false, an array with and empty string is returned.
+     * Returns an empty string (or [''] as array) if no path information is available.
      * @param ?bool $asString return a string instead of an array
-     * @return array|string|null
+     * @return array|string
      */
-    public function getResource(?bool $asString = null): array|string|null
+    public function getResource(?bool $asString = null): array|string
     {
-        $resources = $this->resources;
-        if ($resources !== null && $asString !== true) {
-            $resources = trim($resources, '/');
-            $resources = explode('/', $resources);
+        if ($asString === true) {
+            return $this->resources;
         }
 
-        return $resources;
+        return explode('/', trim($this->resources, '/'));
     }
+
 
     /**
      * Prints the header section of the HTTP response.
