@@ -74,9 +74,14 @@ class Response
             header($this->getProtocol().' 201 Created');
             $this->statusCode = 201;
         } // 4. Legacy fallback: range response
-        elseif (array_key_exists('content-range', $headers)) {
-            header($this->getProtocol().' 206 Partial Content');
-            $this->statusCode = 206;
+        elseif (array_key_exists('content-range', $headers) && isset($_SERVER['HTTP_RANGE'])) {
+            if (preg_match('/^\S+\s+\*\/(\d+)$/', $headers['content-range'], $matches) === 1) {
+                header($this->getProtocol().((int)$matches[1] === 0 ? ' 200 OK' : ' 416 Range Not Satisfiable'));
+                $this->statusCode = (int)$matches[1] === 0 ? '200' : '416';
+            } else {
+                header($this->getProtocol().' 206 Partial Content');
+                $this->statusCode = 206;
+            }
         } // 5. Default
         else {
             header($this->getProtocol().' 200 OK');

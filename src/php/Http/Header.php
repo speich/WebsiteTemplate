@@ -10,6 +10,8 @@ use function in_array;
  */
 class Header
 {
+    /** Default range unit used in the Range and Content-Range headers */
+    public const string RANGE_UNIT = 'items';
     /** @var string $contentType header default MIME type set to text/html */
     private string $contentType = 'text/html';
 
@@ -51,34 +53,48 @@ class Header
     }
 
     /**
-     * Extracts the range start and end from the header.
-     * Returns an array with a start and end key or null if the range header is not sent.
-     * @return array|null
+     * Extracts the range start and end from the request range header, e.g. Range: items=0-24
+     * Returns an array with start and end key or null if the range header is not sent,
+     * is malformed or uses a different range unit.
+     * @param string $unit range unit, defaults to self::RANGE_UNIT (items)
+     * @return array{start: int, end: int}|null
      */
-    public function getRange(): ?array
+    public function getRange(string $unit = self::RANGE_UNIT): ?array
     {
-        if (isset($_SERVER['HTTP_RANGE'])) {
-            $arr = explode('-', substr($_SERVER['HTTP_RANGE'], 6)); // e.g. items=0-24
+        if (isset($_SERVER['HTTP_RANGE']) &&
+            preg_match('/^\s*'.preg_quote($unit, '/').'\s*=\s*(\d+)\s*-\s*(\d+)\s*$/i', $_SERVER['HTTP_RANGE'], $matches) === 1) {
 
-            return ['start' => (int)$arr[0], 'end' => (int)$arr[1]];
+            return ['start' => (int)$matches[1], 'end' => (int)$matches[2]];
         }
 
         return null;
     }
 
     /**
-     * Creates the range header.
-     * Returns an array where the first item ist the name of the range header and a second the value.
-     * Note: Uses items instead of bytes as the ranges-specifier to work with dstore
+     * Creates the content range response header according to RFC 9110, e.g. Content-Range: items 0-24/100
+     * Returns an array where the first item is the name of the range header and second the value.
+     * Start and end are zero-based and inclusive, e.g. the last item of 100 items is 99. If the total is passed,
+     * the end is capped to the last item. If the total is unknown (null), an asterisk is used instead,
+     * e.g. items 0-24/*. If the range lies completely outside the total (e.g. there are no items),
+     * start-end is replaced by an asterisk to denote an unsatisfied range (RFC 9110, section 14.4).
      * @param array $arrRange array containing start and end
-     * @param int $numRec total number of items
-     * @return array
+     * @param ?int $numRec total number of items or null if unknown
+     * @param string $unit range unit, defaults to self::RANGE_UNIT (items)
+     * @return array{0: string, 1: string}
      */
-    public function createRange(array $arrRange, int $numRec): array
+    public function createRange(array $arrRange, ?int $numRec = null, string $unit = self::RANGE_UNIT): array
     {
-        $end = min($arrRange['end'], $numRec);
+        $start = (int)$arrRange['start'];
+        $end = (int)$arrRange['end'];
+        if ($numRec === null) {
+            return ['Content-Range', $unit.' '.$start.'-'.$end.'/*'];
+        }
+        if ($start >= $numRec) {
+            return ['Content-Range', $unit.' */'.$numRec];
+        }
+        $end = min($end, $numRec - 1);
 
-        return ['Content-Range', 'items='.$arrRange['start'].'-'.$end.'/'.$numRec];
+        return ['Content-Range', $unit.' '.$start.'-'.$end.'/'.$numRec];
     }
 
     /**
